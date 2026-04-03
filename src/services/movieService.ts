@@ -3,6 +3,7 @@ import type { Movie } from "../types/movie";
 
 interface MoviesHttpResponse {
    results: Movie[];
+   total_pages: number;
 }
 export const axiosInstance = axios.create({
    baseURL: "https://api.themoviedb.org/3",
@@ -13,19 +14,22 @@ export const axiosInstance = axios.create({
    params: {
       include_adult: false,
       language: "en-US",
-      page: 1,
    },
 });
 
-export const fetchMovies = async (query: string): Promise<Movie[]> => {
+export const fetchMovies = async (
+   query: string,
+   page: number = 1,
+): Promise<MoviesHttpResponse> => {
    const response = await axiosInstance.get<MoviesHttpResponse>(
       "/search/movie",
       {
          params: {
             query,
+            page,
          },
       },
    );
 
-   return response.data.results;
+   return response.data;
 };
