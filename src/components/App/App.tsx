@@ -13,18 +13,18 @@ import Pagination from "../Pagination/Pagination";
 
 export default function App() {
    const [query, setQuery] = useState<string>("");
-   const [curreentPage, setCurreentPage] = useState<number>(1);
+   const [currentPage, setCurrentPage] = useState<number>(1);
    const [activeMovie, setActiveMovie] = useState<Movie | null>(null);
 
    const { data, isError, isLoading, isSuccess } = useQuery({
-      queryKey: ["tmdbMovies", query, curreentPage],
-      queryFn: () => fetchMovies(query, curreentPage),
+      queryKey: ["tmdbMovies", query, currentPage],
+      queryFn: () => fetchMovies(query, currentPage),
       enabled: query !== "",
       placeholderData: keepPreviousData,
    });
    useEffect(() => {
       if (isSuccess && !data.results.length) {
-         toast.error("No moviesfound for your request.");
+         toast.error("No movies found for your request.");
       }
    }, [data?.results.length, isSuccess]);
    const openModal = (movie: Movie) => {
@@ -35,17 +35,18 @@ export default function App() {
    };
    const handleSubmit = (query: string) => {
       setQuery(query);
-      setCurreentPage(1);
+      setCurrentPage(1);
    };
    const totalPages: number = data?.total_pages ?? 0;
+
    return (
       <div className={css.app}>
          <SearchBar onSubmit={handleSubmit} />
-         {data && (
+         {data && data.results.length > 0 && (
             <Pagination
-               totalPages={totalPages}
-               currentPage={curreentPage}
-               setPage={setCurreentPage}
+               pageCount={totalPages}
+               forcePage={currentPage}
+               onPageChange={setCurrentPage}
             />
          )}
          {isLoading && <Loader />}
